@@ -61,6 +61,11 @@ pub enum Action {
     Vsync(bool),
     Seek(f64),
     SeekBeat(f64),
+    /// Set the A/B loop's start or end to the current playback position.
+    AbLoopSetA,
+    AbLoopSetB,
+    AbLoopToggle,
+    AbLoopClear,
     Speed(f64),
     /// Clamped, stored as its string.
     Volume(VolumeKey, f64),
