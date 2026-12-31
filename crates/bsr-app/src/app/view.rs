@@ -79,6 +79,9 @@ impl App {
                     || v.loaded != loaded
                     || v.playing != playing
                     || v.serial != self.serial
+                    || v.ab_loop_a != self.ab_loop_a
+                    || v.ab_loop_b != self.ab_loop_b
+                    || v.ab_loop_enabled != self.ab_loop_enabled
                     || v.skip != self.skip.kind
                     || v.cards.is_some()
             });
@@ -195,6 +198,9 @@ impl App {
             account,
             render,
             clip,
+            ab_loop_a: self.ab_loop_a,
+            ab_loop_b: self.ab_loop_b,
+            ab_loop_enabled: self.ab_loop_enabled,
             ..Default::default()
         };
         if self.load.is_none() {
