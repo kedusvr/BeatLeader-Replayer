@@ -1,6 +1,8 @@
 use bsr_shell_core::settings::Settings;
 use bsr_shell_play::mapview::{center_layout, BarWidths, BAR_GAP};
-use egui::pos2;
+use egui::{pos2, vec2, Align2, Color32, Id, Rect, Sense};
+
+use crate::ui::style::{self, font, rgba, Weight};
 
 use super::time::{self, TimeText};
 use super::{BarRow, PLAYER_CHIP_NARROW};
@@ -109,13 +111,59 @@ impl Ui {
         {
             x = self.back_chip(ui, x, cy, actions);
         }
-        let room = rx - 8.0 - x - leaderboard;
+        let mut room = rx - 8.0 - x - leaderboard;
+        if view.loaded && room >= 112.0 + CHIP_LEAST {
+            x = self.ab_loop_buttons(ui, x, cy, view, actions) + CHIP_GAP;
+            room = rx - 8.0 - x - leaderboard;
+        }
         let end = self.chips(ui, pos2(x, cy), room, view);
         if let Some(map_view) = &view.map_view {
             if end + LB_BUTTON <= rx - 8.0 + 1.0 {
                 self.leaderboard_button(ui, end, cy, map_view);
             }
         }
+    }
+
+    fn ab_loop_buttons(
+        &self,
+        ui: &mut egui::Ui,
+        mut x: f32,
+        cy: f32,
+        view: &View,
+        actions: &mut Vec<Action>,
+    ) -> f32 {
+        let valid = view.ab_loop_a.zip(view.ab_loop_b).is_some_and(|(a, b)| b > a);
+        let buttons = [
+            ("A", "Set loop start (A)", Action::AbLoopSetA, view.ab_loop_a.is_some(), true),
+            ("B", "Set loop end (B)", Action::AbLoopSetB, view.ab_loop_b.is_some(), true),
+            ("↻", "Toggle A/B loop", Action::AbLoopToggle, view.ab_loop_enabled, valid),
+            ("×", "Clear A/B loop", Action::AbLoopClear, false, view.ab_loop_a.is_some() || view.ab_loop_b.is_some()),
+        ];
+        for (label, tip, action, active, enabled) in buttons {
+            let rect = Rect::from_center_size(pos2(x + 12.5, cy), vec2(25.0, 28.0));
+            let response = ui.interact(rect, Id::new(("ab-loop-button", label)), Sense::click())
+                .on_hover_text(tip);
+            let fill = if active {
+                style::ACCENT
+            } else if response.hovered() && enabled {
+                rgba(255, 255, 255, 0.14)
+            } else {
+                rgba(255, 255, 255, 0.06)
+            };
+            ui.painter().rect_filled(rect, 6.0, fill);
+            ui.painter().text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                label,
+                font(12.0, Weight::Semibold),
+                if enabled || active { style::TEXT } else { style::DIM },
+            );
+            if response.clicked() && enabled {
+                actions.push(action);
+            }
+            x = rect.right() + 3.0;
+        }
+        x - 3.0
     }
 }
 
@@ -140,6 +188,9 @@ fn chips_least_width(row: &BarRow, view: &View) -> f32 {
     }
     if map_view.is_some_and(|m| m.leaderboard_button) {
         chips.push(LB_BUTTON);
+    }
+    if view.loaded {
+        chips.push(112.0);
     }
     chips.iter().map(|w| w + CHIP_GAP).sum()
 }
