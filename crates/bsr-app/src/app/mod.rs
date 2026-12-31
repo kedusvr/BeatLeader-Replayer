@@ -280,6 +280,10 @@ pub struct App {
     profile_saves: colors::ProfileSaves,
     /// ?live=: the channel watched.
     live: Option<live::LiveView>,
+    /// Temporary A/B section loop for the currently loaded replay.
+    ab_loop_a: Option<f64>,
+    ab_loop_b: Option<f64>,
+    ab_loop_enabled: bool,
 }
 
 fn image_host_allowed(url: &str) -> bool {
