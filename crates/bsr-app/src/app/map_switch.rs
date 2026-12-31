@@ -165,6 +165,7 @@ impl App {
     /// The per-load resets of a switch: the song, the spectrogram and the map's settings request (with the user's
     /// Revert / Apply) stay.
     pub(super) fn swap_resets(&mut self, preview: bool) {
+        self.clear_ab_loop();
         self.loads += 1;
         self.serial += 1;
         self.skip.reset();
