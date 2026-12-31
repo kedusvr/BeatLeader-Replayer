@@ -262,6 +262,9 @@ impl App {
             auto_load: false,
             profile_saves: Default::default(),
             live: None,
+            ab_loop_a: None,
+            ab_loop_b: None,
+            ab_loop_enabled: false,
         };
         app.restore_state();
         app.apply_launch_options();
