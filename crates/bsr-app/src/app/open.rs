@@ -134,6 +134,7 @@ impl App {
     }
 
     pub(super) fn reset_for_new_load(&mut self, first: bool, preview: bool) {
+        self.clear_ab_loop();
         let calls = self.applier.new_load(&self.settings, first);
         self.dispatch(calls);
         self.hit_sounds.reset(&mut self.audio);
