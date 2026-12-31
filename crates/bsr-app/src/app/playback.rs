@@ -72,6 +72,14 @@ impl App {
 
     /// At the song's end or the replay's fail time the replay loops or finishes.
     pub(super) fn check_end(&mut self, t: f64) {
+        if self.playing() && self.ab_loop_enabled {
+            if let (Some(a), Some(b)) = (self.ab_loop_a, self.ab_loop_b) {
+                if b > a && t >= b {
+                    self.seek(a);
+                    return;
+                }
+            }
+        }
         let fail_time = self
             .load
             .as_ref()
@@ -96,6 +104,42 @@ impl App {
             }
             None => {}
         }
+    }
+
+    pub(super) fn set_ab_loop_a(&mut self) {
+        let at = self.current_time().max(0.0);
+        self.ab_loop_a = Some(at);
+        if self.ab_loop_b.is_some_and(|b| b <= at) {
+            self.ab_loop_b = None;
+            self.ab_loop_enabled = false;
+        }
+        self.notify("A/B loop start set", None);
+    }
+
+    pub(super) fn set_ab_loop_b(&mut self) {
+        let at = self.current_time().max(0.0);
+        let a = *self.ab_loop_a.get_or_insert(0.0);
+        if at <= a {
+            self.notify("Set B after A", None);
+            return;
+        }
+        self.ab_loop_b = Some(at);
+        self.notify("A/B loop end set", None);
+    }
+
+    pub(super) fn toggle_ab_loop(&mut self) {
+        if !self.ab_loop_a.zip(self.ab_loop_b).is_some_and(|(a, b)| b > a) {
+            self.notify("Set A and B first", None);
+            return;
+        }
+        self.ab_loop_enabled = !self.ab_loop_enabled;
+        self.notify(if self.ab_loop_enabled { "A/B loop on" } else { "A/B loop off" }, None);
+    }
+
+    pub(super) fn clear_ab_loop(&mut self) {
+        self.ab_loop_a = None;
+        self.ab_loop_b = None;
+        self.ab_loop_enabled = false;
     }
 
     /// Through the last frame's camera; CSS px.
