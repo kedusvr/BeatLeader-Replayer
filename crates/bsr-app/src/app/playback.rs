@@ -117,8 +117,11 @@ impl App {
     }
 
     pub(super) fn set_ab_loop_b(&mut self) {
+        let Some(a) = self.ab_loop_a else {
+            self.notify("Set A first", None);
+            return;
+        };
         let at = self.current_time().max(0.0);
-        let a = *self.ab_loop_a.get_or_insert(0.0);
         if at <= a {
             self.notify("Set B after A", None);
             return;
